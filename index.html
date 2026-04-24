@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI-Driven Network Security System – Enterprise SOC Dashboard with real-time threat detection, AI analytics, and automated response." />
+  <title>AI Driven Network Security</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body class="dark-mode" id="app-body">
+
+  <!-- SPLASH SCREEN -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-content">
+      <div class="splash-logo">
+        <svg class="splash-icon" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M30 5L50 15V30C50 42 40 52 30 55C20 52 10 42 10 30V15L30 5Z" stroke="url(#grad1)" stroke-width="2" fill="none"/>
+          <path d="M30 15L42 21V30C42 38 36 45 30 47C24 45 18 38 18 30V21L30 15Z" fill="url(#grad2)" opacity="0.3"/>
+          <circle cx="30" cy="30" r="5" fill="url(#grad1)"/>
+          <line x1="30" y1="20" x2="30" y2="25" stroke="url(#grad1)" stroke-width="1.5"/>
+          <line x1="30" y1="35" x2="30" y2="40" stroke="url(#grad1)" stroke-width="1.5"/>
+          <line x1="20" y1="30" x2="25" y2="30" stroke="url(#grad1)" stroke-width="1.5"/>
+          <line x1="35" y1="30" x2="40" y2="30" stroke="url(#grad1)" stroke-width="1.5"/>
+          <defs>
+            <linearGradient id="grad1" x1="0" y1="0" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00d4ff"/>
+              <stop offset="100%" stop-color="#7b2ff7"/>
+            </linearGradient>
+            <linearGradient id="grad2" x1="0" y1="0" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00d4ff"/>
+              <stop offset="100%" stop-color="#7b2ff7"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="splash-text">
+          <h1>AI Driven Network Security</h1>
+          <p>AI-Driven Network Security System</p>
+        </div>
+      </div>
+      <div class="splash-loader">
+        <div class="splash-bar"><div class="splash-fill" id="splash-fill"></div></div>
+        <p class="splash-status" id="splash-status">Initializing AI Engine...</p>
+      </div>
+    </div>
+    <div class="splash-particles" id="splash-particles"></div>
+  </div>
+
+  <!-- LOGIN PAGE -->
+  <div id="login-page" class="login-page hidden">
+    <div class="login-bg">
+      <canvas id="login-canvas"></canvas>
+    </div>
+    <div class="login-container">
+      <div class="login-card">
+        <div class="login-header">
+          <div class="login-logo">
+            <svg class="logo-icon-sm" viewBox="0 0 40 40" fill="none">
+              <path d="M20 3L34 10V20C34 28 27 35 20 37C13 35 6 28 6 20V10L20 3Z" stroke="url(#lg1)" stroke-width="1.5" fill="none"/>
+              <circle cx="20" cy="20" r="4" fill="url(#lg1)"/>
+              <defs><linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#7b2ff7"/></linearGradient></defs>
+            </svg>
+            <span>AINSEC</span>
+          </div>
+          <h2>Secure Access Portal</h2>
+          <p>AI-Driven Network Security System</p>
+        </div>
+        <form class="login-form" id="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="username">Username / Email</label>
+            <div class="input-wrapper">
+              <span class="input-icon">👤</span>
+              <input type="text" id="username" placeholder="admin@ainsec.io" value="admin@ainsec.io" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="password" placeholder="••••••••" value="Admin@2024" required />
+              <button type="button" class="toggle-pwd" onclick="togglePassword()">👁</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="remember" checked /> Remember device
+            </label>
+            <a href="#" class="forgot-link">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn-login" id="login-btn">
+            <span class="btn-text">Sign In Securely</span>
+            <span class="btn-loader hidden" id="login-loader">⟳</span>
+          </button>
+          <div class="mfa-hint">🔐 MFA Enabled • Zero Trust Authentication</div>
+        </form>
+        <div class="demo-accounts">
+          <p>Demo Accounts:</p>
+          <div class="demo-btns">
+            <button onclick="setDemo('admin')">SOC Admin</button>
+            <button onclick="setDemo('analyst')">Security Analyst</button>
+            <button onclick="setDemo('viewer')">Read-Only Viewer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION -->
+  <div id="main-app" class="main-app hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <svg class="logo-icon" viewBox="0 0 40 40" fill="none">
+            <path d="M20 3L34 10V20C34 28 27 35 20 37C13 35 6 28 6 20V10L20 3Z" stroke="url(#sl1)" stroke-width="1.5" fill="none"/>
+            <circle cx="20" cy="20" r="4" fill="url(#sl1)"/>
+            <defs><linearGradient id="sl1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#7b2ff7"/></linearGradient></defs>
+          </svg>
+          <div class="logo-text">
+            <span class="logo-name">AINSEC</span>
+            <span class="logo-sub">v2.5 Enterprise</span>
+          </div>
+        </div>
+        <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+      </div>
+
+      <div class="sidebar-status">
+        <div class="status-dot active"></div>
+        <span>System Active</span>
+        <span class="status-badge">PROTECTED</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <span class="nav-section-title">OVERVIEW</span>
+          <a href="#" class="nav-item active" onclick="navigateTo('dashboard', this)" id="nav-dashboard">
+            <span class="nav-icon">🛡️</span>
+            <span class="nav-label">SOC Dashboard</span>
+            <span class="nav-badge critical" id="nav-badge-dashboard">3</span>
+          </a>
+          <a href="#" class="nav-item" onclick="navigateTo('threats', this)" id="nav-threats">
+            <span class="nav-icon">⚠️</span>
+            <span class="nav-label">Threat Center</span>
+            <span class="nav-badge danger" id="nav-badge-threats">12</span>
+          </a>
+          <a href="#" class="nav-item" onclick="navigateTo('incidents', this)" id="nav-incidents">
+            <span class="nav-icon">🔥</span>
+            <span class="nav-label">Incidents</span>
+            <span class="nav-badge warning" id="nav-badge-incidents">5</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">MONITORING</span>
+          <a href="#" class="nav-item" onclick="navigateTo('traffic', this)" id="nav-traffic">
+            <span class="nav-icon">📡</span>
+            <span class="nav-label">Network Traffic</span>
+          </a>
+          <a href="#" class="nav-item" onclick="navigateTo('attackmap', this)" id="nav-attackmap">
+            <span class="nav-icon">🌍</span>
+            <span class="nav-label">Attack Map</span>
+          </a>
+          <a href="#" class="nav-item" onclick="navigateTo('logs', this)" id="nav-logs">
+            <span class="nav-icon">📋</span>
+            <span class="nav-label">Live Logs</span>
+          </a>
+          <a href="#" class="nav-item" onclick="navigateTo('endpoints', this)" id="nav-endpoints">
+            <span class="nav-icon">💻</span>
+            <span class="nav-label">Endpoints</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">AI ENGINE</span>
+          <a href="#" class="nav-item" onclick="navigateTo('aiengine', this)" id="nav-aiengine">
+            <span class="nav-icon">🤖</span>
+            <span class="nav-label">AI Predictions</span>
+          </a>
+          <a href="#" class="nav-item" onclick="navigateTo('behavioral', this)" id="nav-behavioral">
+            <span class="nav-icon">🧠</span>
+            <span class="nav-label">Behavioral Analytics</span>
+          </a>
+          <a href="#" class="nav-item" onclick="navigateTo('xai', this)" id="nav-xai">
+            <span class="nav-icon">🔬</span>
+            <span class="nav-label">Explainable AI</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">MANAGEMENT</span>
+          <a href="#" class="nav-item" onclick="navigateTo('users', this)" id="nav-users">
+            <span class="nav-icon">👥</span>
+            <span class="nav-label">User Management</span>
+          </a>
+          <a href="#" class="nav-item" onclick="navigateTo('rules', this)" id="nav-rules">
+            <span class="nav-icon">📏</span>
+            <span class="nav-label">Security Rules</span>
+          </a>
+          <a href="#" class="nav-item" onclick="navigateTo('reports', this)" id="nav-reports">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Reports</span>
+          </a>
+          <a href="#" class="nav-item" onclick="navigateTo('compliance', this)" id="nav-compliance">
+            <span class="nav-icon">✅</span>
+            <span class="nav-label">Compliance</span>
+          </a>
+          <a href="#" class="nav-item" onclick="navigateTo('settings', this)" id="nav-settings">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-label">Settings</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="ai-status-card">
+          <div class="ai-pulse"></div>
+          <div class="ai-info">
+            <span class="ai-label">AI Engine</span>
+            <span class="ai-value" id="ai-accuracy">98.7% Accuracy</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="main-content">
+
+      <!-- TOP NAVBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+          <div class="breadcrumb" id="breadcrumb">SOC Dashboard</div>
+          <div class="live-indicator">
+            <div class="live-dot"></div>
+            <span>LIVE</span>
+          </div>
+        </div>
+        <div class="topbar-center">
+          <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" placeholder="Search threats, IPs, logs..." id="global-search" />
+            <kbd>⌘K</kbd>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="threat-level-badge" id="threat-level-badge">
+            <span class="tl-dot critical"></span>
+            <span>Threat Level: HIGH</span>
+          </div>
+          <button class="topbar-btn" onclick="toggleTheme()" id="theme-toggle" title="Toggle Theme">🌙</button>
+          <div class="notification-bell" onclick="toggleNotifications()">
+            <button class="topbar-btn">🔔</button>
+            <span class="notif-count" id="notif-count">7</span>
+          </div>
+          <div class="user-menu" onclick="toggleUserMenu()">
+            <div class="user-avatar">SA</div>
+            <div class="user-info">
+              <span class="user-name" id="user-display-name">SOC Admin</span>
+              <span class="user-role" id="user-role-badge">Administrator</span>
+            </div>
+            <span>▾</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- NOTIFICATION PANEL -->
+      <div class="notification-panel hidden" id="notification-panel">
+        <div class="notif-header">
+          <h3>Notifications</h3>
+          <button onclick="markAllRead()">Mark all read</button>
+        </div>
+        <div class="notif-list" id="notif-list"></div>
+      </div>
+
+      <!-- USER MENU DROPDOWN -->
+      <div class="user-dropdown hidden" id="user-dropdown">
+        <div class="dropdown-header">
+          <div class="user-avatar-lg">SA</div>
+          <div><strong id="dropdown-name">SOC Admin</strong><br/><small id="dropdown-email">admin@ainsec.io</small></div>
+        </div>
+        <hr/>
+        <a href="#" onclick="navigateTo('settings', null)">⚙️ Settings</a>
+        <a href="#" onclick="navigateTo('reports', null)">📊 My Reports</a>
+        <a href="#">🔐 Change Password</a>
+        <hr/>
+        <a href="#" onclick="logout()" class="logout-link">🚪 Sign Out</a>
+      </div>
+
+      <!-- PAGE VIEWS -->
+      <div class="page-container" id="page-container">
+
+        <!-- ======================== DASHBOARD PAGE ======================== -->
+        <div class="page active" id="page-dashboard">
+          <!-- KPI CARDS -->
+          <div class="kpi-grid">
+            <div class="kpi-card critical-card">
+              <div class="kpi-icon">🔴</div>
+              <div class="kpi-data">
+                <div class="kpi-value" id="kpi-critical">3</div>
+                <div class="kpi-label">Critical Threats</div>
+                <div class="kpi-trend trend-up">↑ 2 from yesterday</div>
+              </div>
+              <div class="kpi-spark" id="spark-critical"></div>
+            </div>
+            <div class="kpi-card warning-card">
+              <div class="kpi-icon">🟠</div>
+              <div class="kpi-data">
+                <div class="kpi-value" id="kpi-high">12</div>
+                <div class="kpi-label">High Severity</div>
+                <div class="kpi-trend trend-up">↑ 5 from yesterday</div>
+              </div>
+              <div class="kpi-spark" id="spark-high"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon">🟡</div>
+              <div class="kpi-data">
+                <div class="kpi-value" id="kpi-medium">47</div>
+                <div class="kpi-label">Medium Alerts</div>
+                <div class="kpi-trend trend-down">↓ 3 from yesterday</div>
+              </div>
+            </div>
+            <div class="kpi-card success-card">
+              <div class="kpi-icon">🟢</div>
+              <div class="kpi-data">
+                <div class="kpi-value" id="kpi-blocked">1,284</div>
+                <div class="kpi-label">Blocked Attacks</div>
+                <div class="kpi-trend trend-up">↑ 89 today</div>
+              </div>
+            </div>
+            <div class="kpi-card info-card">
+              <div class="kpi-icon">📡</div>
+              <div class="kpi-data">
+                <div class="kpi-value" id="kpi-traffic">48.7 GB</div>
+                <div class="kpi-label">Traffic Analyzed</div>
+                <div class="kpi-trend">Real-time</div>
+              </div>
+            </div>
+            <div class="kpi-card purple-card">
+              <div class="kpi-icon">🤖</div>
+              <div class="kpi-data">
+                <div class="kpi-value" id="kpi-ai-detections">98.7%</div>
+                <div class="kpi-label">AI Detection Rate</div>
+                <div class="kpi-trend trend-up">↑ 0.3% improvement</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RISK SCORE + CHARTS ROW -->
+          <div class="dashboard-row">
+            <!-- RISK GAUGE -->
+            <div class="card risk-gauge-card">
+              <div class="card-header">
+                <h3>🎯 System Risk Score</h3>
+                <span class="card-badge danger">HIGH RISK</span>
+              </div>
+              <div class="gauge-container">
+                <canvas id="risk-gauge-chart" width="220" height="220"></canvas>
+                <div class="gauge-overlay">
+                  <div class="gauge-value" id="gauge-score">74</div>
+                  <div class="gauge-label">/ 100</div>
+                </div>
+              </div>
+              <div class="risk-factors">
+                <div class="risk-factor"><span>DDoS Activity</span><div class="rf-bar"><div class="rf-fill" style="width:82%; background:var(--danger)"></div></div><span>82%</span></div>
+                <div class="risk-factor"><span>Malware</span><div class="rf-bar"><div class="rf-fill" style="width:65%; background:var(--warning)"></div></div><span>65%</span></div>
+                <div class="risk-factor"><span>Insider Threat</span><div class="rf-bar"><div class="rf-fill" style="width:41%; background:var(--info)"></div></div><span>41%</span></div>
+                <div class="risk-factor"><span>Vulnerability</span><div class="rf-bar"><div class="rf-fill" style="width:58%; background:var(--accent)"></div></div><span>58%</span></div>
+              </div>
+            </div>
+
+            <!-- TRAFFIC CHART -->
+            <div class="card traffic-card">
+              <div class="card-header">
+                <h3>📈 Network Traffic Overview</h3>
+                <div class="card-controls">
+                  <button class="ctrl-btn active" onclick="setTrafficView('1h', this)">1H</button>
+                  <button class="ctrl-btn" onclick="setTrafficView('6h', this)">6H</button>
+                  <button class="ctrl-btn" onclick="setTrafficView('24h', this)">24H</button>
+                  <button class="ctrl-btn" onclick="setTrafficView('7d', this)">7D</button>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="traffic-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- ALERTS + THREAT DIST ROW -->
+          <div class="dashboard-row">
+            <!-- LIVE ALERTS PANEL -->
+            <div class="card alerts-card">
+              <div class="card-header">
+                <h3>🚨 Live Alert Feed</h3>
+                <div class="live-badge">● LIVE</div>
+              </div>
+              <div class="alerts-filter">
+                <button class="filter-btn active" onclick="filterAlerts('all', this)">All</button>
+                <button class="filter-btn" onclick="filterAlerts('critical', this)">Critical</button>
+                <button class="filter-btn" onclick="filterAlerts('high', this)">High</button>
+                <button class="filter-btn" onclick="filterAlerts('medium', this)">Medium</button>
+              </div>
+              <div class="alerts-list" id="alerts-list"></div>
+            </div>
+
+            <!-- THREAT DISTRIBUTION -->
+            <div class="card threat-dist-card">
+              <div class="card-header">
+                <h3>🔍 Threat Distribution</h3>
+              </div>
+              <div class="chart-container-md">
+                <canvas id="threat-dist-chart"></canvas>
+              </div>
+              <div class="threat-legend" id="threat-legend"></div>
+            </div>
+          </div>
+
+          <!-- SYSTEM HEALTH + ACTIVITY -->
+          <div class="dashboard-row">
+            <!-- SYSTEM HEALTH -->
+            <div class="card health-card">
+              <div class="card-header">
+                <h3>💚 System Health Monitor</h3>
+              </div>
+              <div class="health-grid" id="health-grid"></div>
+            </div>
+
+            <!-- RECENT ACTIVITY -->
+            <div class="card activity-card">
+              <div class="card-header">
+                <h3>📜 Security Activity Timeline</h3>
+              </div>
+              <div class="timeline" id="activity-timeline"></div>
+            </div>
+          </div>
+
+          <!-- TOP THREATS TABLE -->
+          <div class="card full-width-card">
+            <div class="card-header">
+              <h3>🎯 Top Active Threats</h3>
+              <button class="btn-outline" onclick="navigateTo('threats', null)">View All →</button>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table" id="top-threats-table">
+                <thead>
+                  <tr>
+                    <th>Severity</th>
+                    <th>Threat Type</th>
+                    <th>Source IP</th>
+                    <th>Target</th>
+                    <th>AI Confidence</th>
+                    <th>Status</th>
+                    <th>Time</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="top-threats-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================== THREATS PAGE ======================== -->
+        <div class="page hidden" id="page-threats">
+          <div class="page-header">
+            <h2>⚠️ Threat Intelligence Center</h2>
+            <div class="page-actions">
+              <button class="btn-primary" onclick="runThreatScan()">🔍 Run AI Scan</button>
+              <button class="btn-outline">📥 Export Threats</button>
+            </div>
+          </div>
+
+          <div class="threats-stats">
+            <div class="stat-card critical"><div class="stat-num" id="t-critical">3</div><div class="stat-lbl">Critical</div></div>
+            <div class="stat-card danger"><div class="stat-num" id="t-high">12</div><div class="stat-lbl">High</div></div>
+            <div class="stat-card warning"><div class="stat-num" id="t-medium">47</div><div class="stat-lbl">Medium</div></div>
+            <div class="stat-card info"><div class="stat-num" id="t-low">134</div><div class="stat-lbl">Low</div></div>
+            <div class="stat-card success"><div class="stat-num" id="t-resolved">1284</div><div class="stat-lbl">Resolved</div></div>
+          </div>
+
+          <div class="dashboard-row">
+            <div class="card" style="flex:2">
+              <div class="card-header">
+                <h3>Active Threat List</h3>
+                <div class="card-controls">
+                  <input type="text" placeholder="Search threats..." class="search-input" id="threat-search" oninput="filterThreatList(this.value)" />
+                </div>
+              </div>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th><th>Severity</th><th>Type</th><th>Source</th><th>Destination</th><th>AI Score</th><th>Status</th><th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="threats-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card" style="flex:1">
+              <div class="card-header"><h3>🧬 Threat DNA Analysis</h3></div>
+              <canvas id="threat-radar-chart" height="250"></canvas>
+              <div class="threat-intel-feed" id="threat-intel-feed"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================== INCIDENTS PAGE ======================== -->
+        <div class="page hidden" id="page-incidents">
+          <div class="page-header">
+            <h2>🔥 Incident Management</h2>
+            <div class="page-actions">
+              <button class="btn-primary" onclick="createIncident()">+ New Incident</button>
+              <button class="btn-outline">📋 SOAR Playbook</button>
+            </div>
+          </div>
+
+          <div class="dashboard-row">
+            <div class="card" style="flex:3">
+              <div class="card-header"><h3>Active Incidents</h3></div>
+              <div class="incidents-kanban" id="incidents-kanban"></div>
+            </div>
+            <div class="card" style="flex:1">
+              <div class="card-header"><h3>📊 Incident Stats</h3></div>
+              <canvas id="incident-chart" height="200"></canvas>
+              <div class="mttr-stats">
+                <div class="mttr-item"><span>MTTD</span><strong id="mttd">4.2 min</strong></div>
+                <div class="mttr-item"><span>MTTR</span><strong id="mttr">18.5 min</strong></div>
+                <div class="mttr-item"><span>MTTC</span><strong id="mttc">2.1 hrs</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================== TRAFFIC PAGE ======================== -->
+        <div class="page hidden" id="page-traffic">
+          <div class="page-header"><h2>📡 Network Traffic Analysis</h2></div>
+
+          <div class="dashboard-row">
+            <div class="kpi-card info-card"><div class="kpi-icon">⬇️</div><div class="kpi-data"><div class="kpi-value" id="t-inbound">2.4 Gbps</div><div class="kpi-label">Inbound</div></div></div>
+            <div class="kpi-card success-card"><div class="kpi-icon">⬆️</div><div class="kpi-data"><div class="kpi-value" id="t-outbound">847 Mbps</div><div class="kpi-label">Outbound</div></div></div>
+            <div class="kpi-card warning-card"><div class="kpi-icon">📦</div><div class="kpi-data"><div class="kpi-value" id="t-packets">4.2M pkt/s</div><div class="kpi-label">Packet Rate</div></div></div>
+            <div class="kpi-card critical-card"><div class="kpi-icon">🚫</div><div class="kpi-data"><div class="kpi-value" id="t-blocked-t">1,284</div><div class="kpi-label">Blocked</div></div></div>
+          </div>
+
+          <div class="dashboard-row">
+            <div class="card" style="flex:2">
+              <div class="card-header"><h3>📊 Real-Time Traffic Flow</h3></div>
+              <canvas id="rt-traffic-chart" height="200"></canvas>
+            </div>
+            <div class="card" style="flex:1">
+              <div class="card-header"><h3>🌐 Protocol Distribution</h3></div>
+              <canvas id="protocol-chart" height="200"></canvas>
+            </div>
+          </div>
+
+          <div class="dashboard-row">
+            <div class="card" style="flex:1">
+              <div class="card-header"><h3>🔗 Top Connections</h3></div>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead><tr><th>Source IP</th><th>Destination</th><th>Protocol</th><th>Bytes</th><th>Status</th></tr></thead>
+                  <tbody id="connections-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card" style="flex:1">
+              <div class="card-header"><h3>🌍 Top Countries</h3></div>
+              <div class="country-list" id="country-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================== ATTACK MAP PAGE ======================== -->
+        <div class="page hidden" id="page-attackmap">
+          <div class="page-header">
+            <h2>🌍 Live Global Attack Map</h2>
+            <div class="page-actions">
+              <button class="btn-outline" onclick="toggleMapFilter('all')">All Attacks</button>
+              <button class="btn-outline" onclick="toggleMapFilter('ddos')">DDoS</button>
+              <button class="btn-outline" onclick="toggleMapFilter('brute')">Brute Force</button>
+              <button class="btn-outline" onclick="toggleMapFilter('malware')">Malware</button>
+            </div>
+          </div>
+          <div class="attack-map-container">
+            <div id="attack-map" class="attack-map"></div>
+            <div class="map-overlay">
+              <div class="map-stats">
+                <div class="ms-item"><span class="ms-val" id="ms-attacks">247</span><span class="ms-lbl">Attacks/min</span></div>
+                <div class="ms-item"><span class="ms-val" id="ms-countries">38</span><span class="ms-lbl">Countries</span></div>
+                <div class="ms-item"><span class="ms-val" id="ms-blocked">99.2%</span><span class="ms-lbl">Blocked</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="attack-feed-row">
+            <div class="card" style="flex:2">
+              <div class="card-header"><h3>⚡ Live Attack Feed</h3></div>
+              <div class="attack-feed" id="attack-feed"></div>
+            </div>
+            <div class="card" style="flex:1">
+              <div class="card-header"><h3>🏆 Top Attacking Countries</h3></div>
+              <canvas id="attack-country-chart" height="200"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================== LOGS PAGE ======================== -->
+        <div class="page hidden" id="page-logs">
+          <div class="page-header">
+            <h2>📋 Live Security Logs</h2>
+            <div class="page-actions">
+              <select class="select-input" id="log-level-filter" onchange="filterLogs()">
+                <option value="all">All Levels</option>
+                <option value="critical">Critical</option>
+                <option value="warning">Warning</option>
+                <option value="info">Info</option>
+              </select>
+              <button class="btn-primary" onclick="exportLogs()">📥 Export</button>
+              <button class="btn-danger" onclick="clearLogs()">🗑 Clear</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="log-toolbar">
+              <input type="text" class="search-input" placeholder="Filter logs by IP, type, keyword..." id="log-search" oninput="filterLogs()" />
+              <label class="checkbox-label"><input type="checkbox" id="log-live" checked onchange="toggleLiveLogs()" /> Live Streaming</label>
+            </div>
+            <div class="log-console" id="log-console"></div>
+          </div>
+        </div>
+
+        <!-- ======================== ENDPOINTS PAGE ======================== -->
+        <div class="page hidden" id="page-endpoints">
+          <div class="page-header">
+            <h2>💻 Endpoint Security Monitor</h2>
+            <div class="page-actions">
+              <button class="btn-primary">+ Enroll Device</button>
+              <button class="btn-outline">📊 Health Report</button>
+            </div>
+          </div>
+          <div class="endpoints-grid" id="endpoints-grid"></div>
+        </div>
+
+        <!-- ======================== AI ENGINE PAGE ======================== -->
+        <div class="page hidden" id="page-aiengine">
+          <div class="page-header">
+            <h2>🤖 AI Threat Detection Engine</h2>
+            <div class="page-actions">
+              <button class="btn-primary" onclick="runAIScan()">▶ Run Inference</button>
+              <button class="btn-outline" onclick="navigateTo('xai', null)">🔬 Explainability</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card purple-card">
+              <div class="kpi-icon">🎯</div>
+              <div class="kpi-data">
+                <div class="kpi-value">98.7%</div>
+                <div class="kpi-label">Detection Accuracy</div>
+              </div>
+            </div>
+            <div class="kpi-card info-card">
+              <div class="kpi-icon">⚡</div>
+              <div class="kpi-data">
+                <div class="kpi-value">2.3ms</div>
+                <div class="kpi-label">Inference Latency</div>
+              </div>
+            </div>
+            <div class="kpi-card success-card">
+              <div class="kpi-icon">📉</div>
+              <div class="kpi-data">
+                <div class="kpi-value">0.3%</div>
+                <div class="kpi-label">False Positive Rate</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon">🧠</div>
+              <div class="kpi-data">
+                <div class="kpi-value">4.2M</div>
+                <div class="kpi-label">Events Processed</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-row">
+            <div class="card">
+              <div class="card-header"><h3>🧠 AI Model Performance</h3></div>
+              <div class="ai-models-grid" id="ai-models-grid"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>📊 Model Accuracy Comparison</h3></div>
+              <canvas id="model-accuracy-chart" height="250"></canvas>
+            </div>
+          </div>
+
+          <div class="dashboard-row">
+            <div class="card">
+              <div class="card-header"><h3>🔄 AI Pipeline Status</h3></div>
+              <div class="pipeline-visual" id="pipeline-visual"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>📈 Real-Time AI Predictions</h3></div>
+              <canvas id="ai-predictions-chart" height="200"></canvas>
+            </div>
+          </div>
+
+          <div class="card full-width-card">
+            <div class="card-header"><h3>🎯 Latest AI Detections</h3></div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Timestamp</th><th>Model</th><th>Threat Type</th><th>Confidence</th><th>Feature Importance</th><th>Action</th></tr>
+                </thead>
+                <tbody id="ai-detections-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================== BEHAVIORAL PAGE ======================== -->
+        <div class="page hidden" id="page-behavioral">
+          <div class="page-header">
+            <h2>🧠 Behavioral Analytics (UEBA)</h2>
+          </div>
+          <div class="dashboard-row">
+            <div class="card" style="flex:2">
+              <div class="card-header"><h3>User Behavior Heatmap</h3></div>
+              <div class="heatmap-container" id="behavior-heatmap"></div>
+            </div>
+            <div class="card" style="flex:1">
+              <div class="card-header"><h3>Anomaly Score</h3></div>
+              <div class="anomaly-list" id="anomaly-list"></div>
+            </div>
+          </div>
+          <div class="dashboard-row">
+            <div class="card">
+              <div class="card-header"><h3>Entity Risk Scoring</h3></div>
+              <canvas id="entity-risk-chart" height="200"></canvas>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Session Analytics</h3></div>
+              <canvas id="session-chart" height="200"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================== XAI PAGE ======================== -->
+        <div class="page hidden" id="page-xai">
+          <div class="page-header">
+            <h2>🔬 Explainable AI (XAI) Dashboard</h2>
+          </div>
+          <div class="xai-intro">
+            <div class="xai-badge">🧠 AI Transparency Layer</div>
+            <p>Understand WHY the AI flagged a threat. Full SHAP-based feature importance and decision explanations.</p>
+          </div>
+          <div class="dashboard-row">
+            <div class="card" style="flex:2">
+              <div class="card-header"><h3>SHAP Feature Importance</h3></div>
+              <canvas id="shap-chart" height="280"></canvas>
+            </div>
+            <div class="card" style="flex:1">
+              <div class="card-header"><h3>Decision Tree Explanation</h3></div>
+              <div class="decision-tree" id="decision-tree"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>🕵️ AI Reasoning Trace</h3></div>
+            <div class="reasoning-trace" id="reasoning-trace"></div>
+          </div>
+        </div>
+
+        <!-- ======================== USERS PAGE ======================== -->
+        <div class="page hidden" id="page-users">
+          <div class="page-header">
+            <h2>👥 User Management & RBAC</h2>
+            <div class="page-actions">
+              <button class="btn-primary" onclick="showAddUserModal()">+ Add User</button>
+              <button class="btn-outline">📋 Audit Log</button>
+            </div>
+          </div>
+          <div class="dashboard-row">
+            <div class="card" style="flex:2">
+              <div class="card-header"><h3>Users & Roles</h3></div>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last Login</th><th>MFA</th><th>Actions</th></tr></thead>
+                  <tbody id="users-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card" style="flex:1">
+              <div class="card-header"><h3>Role Distribution</h3></div>
+              <canvas id="roles-chart" height="200"></canvas>
+              <div class="rbac-matrix" id="rbac-matrix"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================== RULES PAGE ======================== -->
+        <div class="page hidden" id="page-rules">
+          <div class="page-header">
+            <h2>📏 Security Rule Engine</h2>
+            <div class="page-actions">
+              <button class="btn-primary" onclick="showAddRuleModal()">+ Create Rule</button>
+              <button class="btn-outline">📥 Import Rules</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="rule-categories" id="rule-categories"></div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Rule ID</th><th>Name</th><th>Category</th><th>Severity</th><th>Action</th><th>Status</th><th>Hits</th><th>Controls</th></tr></thead>
+                <tbody id="rules-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================== REPORTS PAGE ======================== -->
+        <div class="page hidden" id="page-reports">
+          <div class="page-header">
+            <h2>📊 Security Reports & Analytics</h2>
+            <div class="page-actions">
+              <button class="btn-primary" onclick="generateReport()">🤖 AI Generate Report</button>
+              <button class="btn-outline">📅 Schedule</button>
+            </div>
+          </div>
+          <div class="dashboard-row">
+            <div class="card">
+              <div class="card-header"><h3>Threat Trends (30 days)</h3></div>
+              <canvas id="trends-chart" height="200"></canvas>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Attack Categories</h3></div>
+              <canvas id="attack-cat-chart" height="200"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📄 AI-Generated Incident Reports</h3></div>
+            <div class="reports-list" id="reports-list"></div>
+          </div>
+        </div>
+
+        <!-- ======================== COMPLIANCE PAGE ======================== -->
+        <div class="page hidden" id="page-compliance">
+          <div class="page-header"><h2>✅ Compliance & Governance</h2></div>
+          <div class="compliance-grid" id="compliance-grid"></div>
+          <div class="dashboard-row">
+            <div class="card">
+              <div class="card-header"><h3>Compliance Score Over Time</h3></div>
+              <canvas id="compliance-chart" height="200"></canvas>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Control Coverage</h3></div>
+              <canvas id="controls-chart" height="200"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================== SETTINGS PAGE ======================== -->
+        <div class="page hidden" id="page-settings">
+          <div class="page-header"><h2>⚙️ System Settings & Integrations</h2></div>
+          <div class="settings-layout">
+            <div class="settings-sidebar">
+              <button class="settings-nav active" onclick="showSettings('general', this)">🏠 General</button>
+              <button class="settings-nav" onclick="showSettings('ai', this)">🤖 AI Engine</button>
+              <button class="settings-nav" onclick="showSettings('notifications', this)">🔔 Notifications</button>
+              <button class="settings-nav" onclick="showSettings('integrations', this)">🔌 Integrations</button>
+              <button class="settings-nav" onclick="showSettings('security', this)">🔐 Security</button>
+              <button class="settings-nav" onclick="showSettings('backup', this)">💾 Backup</button>
+            </div>
+            <div class="settings-content" id="settings-content"></div>
+          </div>
+        </div>
+
+      </div><!-- /page-container -->
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal()"></div>
+  <div class="modal hidden" id="main-modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Modal</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- SCRIPTS -->
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/pages.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
